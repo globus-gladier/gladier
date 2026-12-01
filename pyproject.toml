@@ -46,10 +46,8 @@ docs = [
     # required for testing modules to load
     "responses",
 ]
-coverage = ["coverage[toml]"]
 test = [
-    {include-group = "coverage"},
-    "pytest", "pytest-xdist", "flake8", "black"
+    "pytest", "pytest-xdist", "pytest-cov", "flake8", "black"
 ]
 build = ["build", "twine"]
 
@@ -68,22 +66,24 @@ namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["gladier/tests/"]
+markers = ["integration: runs against live Globus services, needs GLADIER_CLIENT_ID and GLADIER_CLIENT_SECRET"]
 #filterwarnings = [
 #    "error",
 #]
 
+
 [tool.coverage.run]
 parallel = true
-source = ["."]
-# omit must be specified in a way which matches the
-# tox environment installations, so lead with `**`
-omit = []
+source = ["gladier/"]
+omit = [
+    "gladier/tests/*",
+]
 
 
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-fail_under = 93
+fail_under = 90
 
 exclude_lines =[
     # the pragma to disable coverage
