@@ -4,7 +4,6 @@ import logging
 from gladier.storage.serialization import flat_pack, flat_unpack
 from gladier.storage.config import GladierConfig
 
-
 log = logging.getLogger(__name__)
 
 
@@ -41,4 +40,29 @@ class GladierSecretsConfig(GladierConfig):
         self.remove_section(self.tokens_section)
         self.add_section(self.tokens_section)
         log.debug(f"Tokens cleared from {self.filename}")
+        self.save()
+
+    @property
+    def collections_section(self):
+        return f"{self.tokens_section}_mapped_collections"
+
+    def read_granted_mapped_collections(self) -> set:
+        """
+        Mapped collections included in the last client credentials grant. Dependent scopes are
+        not saved with tokens, so this is the only way to tell whether a new grant is needed.
+        """
+        self.load()
+        value = self.get(self.collections_section, "collections", fallback="")
+        return {c for c in value.split(",") if c}
+
+    def write_granted_mapped_collections(self, collections) -> None:
+        self.load()
+        if not self.has_section(self.collections_section):
+            self.add_section(self.collections_section)
+        self.set(self.collections_section, "collections", ",".join(sorted(collections)))
+        self.save()
+
+    def clear_granted_mapped_collections(self) -> None:
+        self.load()
+        self.remove_section(self.collections_section)
         self.save()

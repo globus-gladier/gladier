@@ -83,6 +83,11 @@ class GladierBaseClient(object):
          added to flow_viewers, flow_starters, flow_administrators, run_managers, run_monitors
     * alias_class (default: gladier.utils.tool_alias.StateSuffixVariablePrefix)
        * The default class used to for applying aliases to Tools
+    * mapped_collections (default: ())
+       * GCS Mapped Collections (non-HA) used in this flow. Gladier cannot tell which
+         collections need this from the flow input, so they must
+         be listed explicitly. Supported by the UserAppLoginManager and
+         ConfidentialClientLoginManager.
 
     The following Environment variables can be set and are recognized by Gladier Clients:
 
@@ -110,6 +115,7 @@ class GladierBaseClient(object):
     client_id: str = "f1631610-d9e4-4db2-81ba-7f93ad4414e3"
     subscription_id: t.Optional[str] = None
     globus_group: t.Optional[str] = None
+    mapped_collections: t.Sequence[str] = ()
     alias_class = gladier.utils.tool_alias.StateSuffixVariablePrefix
     flow_kwargs = None
     run_kwargs = None
@@ -145,6 +151,9 @@ class GladierBaseClient(object):
             man.set_storage(self.storage, replace=False)
             man.set_login_manager(self.login_manager, replace=False)
             man.register_scopes()
+
+        for collection_id in self.mapped_collections:
+            self.login_manager.add_mapped_collection(collection_id)
 
     def _get_confidential_client_credentials(self):
         return os.getenv("GLADIER_CLIENT_ID"), os.getenv("GLADIER_CLIENT_SECRET")
