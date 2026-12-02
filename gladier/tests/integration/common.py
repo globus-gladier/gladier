@@ -31,6 +31,19 @@ FLOW_DEFINITION = {
 }
 
 
+def wait_for_run(client, run):
+    """Wait for a flow run to finish, cancelling it if it stalls. Returns the final status"""
+    status = run["status"]
+    for _ in range(60):
+        if status != "ACTIVE":
+            break
+        time.sleep(5)
+        status = client.get_status(run["run_id"])["status"]
+    if status in ("ACTIVE", "INACTIVE"):
+        client.flows_manager.flows_client.cancel_run(run["run_id"])
+    return status
+
+
 def run_transfer(client, label):
     """Run a transfer between the tutorial endpoints, returns the final run status"""
     run = client.run_flow(
@@ -44,12 +57,4 @@ def run_transfer(client, label):
         },
         label=f"Gladier integration {label}",
     )
-    status = run["status"]
-    for _ in range(60):
-        if status != "ACTIVE":
-            break
-        time.sleep(5)
-        status = client.get_status(run["run_id"])["status"]
-    if status in ("ACTIVE", "INACTIVE"):
-        client.flows_manager.flows_client.cancel_run(run["run_id"])
-    return status
+    return wait_for_run(client, run)

@@ -114,7 +114,7 @@ class ComputeFlowBuilderv2(FlowBuilder):
     def apply_modifier(
         self, flow_state: str, state_modifiers: dict, flow_definition_reference: dict
     ):
-        for modifier_name, value in state_modifiers.items():
+        for modifier_name, value in self.parameters_first(state_modifiers):
             log.debug(f'Applying modifier "{modifier_name}", value "{value}"')
             # If this is for a compute task
             if modifier_name in self.VALID_COMPUTE_MODIFIERS:
@@ -157,7 +157,7 @@ class ComputeFlowBuilderv3(ComputeFlowBuilderv2):
     def apply_modifier(
         self, flow_state: str, state_modifiers: dict, flow_definition_reference: dict
     ):
-        for modifier_name, value in state_modifiers.items():
+        for modifier_name, value in self.parameters_first(state_modifiers):
             log.debug(
                 f'Applying modifier "{modifier_name}" on v3 compute state, value "{value}"'
             )
