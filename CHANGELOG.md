@@ -1,5 +1,24 @@
 # Changelog
 
+### [0.11.2](https://github.com/globus-gladier/gladier/compare/v0.11.1...v0.11.2) (2026-12-3)
+
+### Bug Fixes
+
+* Fixed invocations where multiple clients using the same tool were run at the same time with different modifiers can overwrite one another
+* Fixed overwriting parameters if both modifiers for a compute state and an entire parameter state are both passed
+
+### Features
+
+* Add feature for specifying expression parameters, which looks like the following:
+
+            {"endpoint_id": "compute_endpoint"}    # "endpoint_id.$": "$.input.compute_endpoint"
+            {"payload": "$.MyFunc.details.results"}  # "payload.$": "$.MyFunc.details.results"
+            {"payload": "OtherState"}              # "payload.$": "$.OtherState.details.results"
+            {"task_group_id": "='grp-' + input.id"}  # "task_group_id.=": "'grp-' + input.id"
+            {"ResultPath": "$.Custom"}             # "ResultPath": "$.Custom"
+            {"WaitTime": 60}                       # "WaitTime": 60
+
+
 ### [0.11.1](https://github.com/globus-gladier/gladier/compare/v0.11.0...v0.11.1) (2026-12-1)
 
 ### Bug Fixes
