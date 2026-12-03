@@ -56,20 +56,31 @@ def no_mocks_in_use():
 
 
 @pytest.fixture
-def make_client(tmp_path):
+def make_client(tmp_path, monkeypatch):
     """
     Create Gladier clients which share only a secrets config and token database, like separate
     processes. All flows deployed are deleted afterwards.
+
+    Without ``client_cls`` a client is created for ``collections`` and ``definition``. With one,
+    that client class is used as-is, only moving its secrets config into a temporary directory.
     """
     clients = []
+    secrets = str(tmp_path / "gladier-secrets.cfg")
 
-    def _make(collections):
-        class TutorialTransferClient(GladierBaseClient):
-            secret_config_filename = str(tmp_path / "gladier-secrets.cfg")
-            flow_definition = FLOW_DEFINITION
-            mapped_collections = collections
+    def _make(collections=(), definition=FLOW_DEFINITION, client_cls=None):
+        if client_cls is None:
 
-        clients.append(TutorialTransferClient())
+            class TutorialTransferClient(GladierBaseClient):
+                secret_config_filename = secrets
+                flow_definition = definition
+                mapped_collections = collections
+
+            client_cls = TutorialTransferClient
+        else:
+            # Classes made by @generate_flow_definition can't be subclassed
+            monkeypatch.setattr(GladierBaseClient, "secret_config_filename", secrets)
+
+        clients.append(client_cls())
         return clients[-1]
 
     yield _make
